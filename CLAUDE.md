@@ -1,0 +1,30 @@
+# HD PDA Notification Icons
+
+Goal: high-resolution versions of the base game's PDA notification pictures (Expand's request 2026-12-13).
+
+## Decisions
+- No scripts, no MCM, no replaced files: one new sheet `textures/ui/ui_hdpni_icons.dds` and one description
+  `configs/ui/textures_descr/zzzz_hdpni_icons.xml` that redefines the vanilla texture ids. The engine loads every
+  `textures_descr/*.xml` (`MainMenu.cpp`) and the last definition of an id wins (`UITextureMaster.cpp`), hence `zzzz_`.
+- Covers the 83x47 ids of `ui_actor_newsmanager_icons` and `ui_icon_news_trx`, 9 achievement ids (121x121, square) and 5
+  `ui_iconsTotal` ids. Left out: `ui_inGame2_upgrade_unavailable` (not a picture), blank ids `ui_icon_news_deth` / `_all`,
+  the faction ids `ui_inGame3_ico_*` / `4_ico_*` themselves, Meeker and Griffith (portrait mods).
+- **One mip level on purpose**: with mips, `texture_lod` >= 2 halves the loaded size while the rects stay in full-size
+  pixels, so every icon would show the wrong area. Because of that the size is 3x (252x143), not 4x: less aliasing at 1080p.
+- Achievement and faction pictures are cut from the larger versions the game has (121x121, 127x56). The frame is
+  redrawn as clean corner brackets, only on pictures that had one.
+
+## Rebuild
+Work folder `reports/pda-hd` (generated). Needs `external/unpacked/textures_ui` (textures_ui.db0) and `external/realesrgan`.
+1. `python tools/prep.py`  2. in the work folder: `realesrgan-ncnn-vulkan.exe -i in -o out -n realesrgan-x4plus -s 4 -m <models>`
+3. `python tools/pack.py` (`tools/sheet.py` = before/after contact sheets)
+
+## Related installed mods
+- PDA Message Portrait Size (ours): enlarges the notification picture, where the gain shows most.
+
+## Open items
+- Untested in game: notifications, PDA task list, map task hint and dialog messages (the engine stretches all four;
+  other mods' windows that draw these ids unstretched would show them 3x too big).
+- Not checked: whether a non-GAMMA mod in Expand's build redefines the same ids (ours wins by file name unless its name
+  sorts later). gamma-main and dev2: spot-checked ids, none redefined.
+- The text on the Duty patch is garbled (the source is too small).

@@ -1,0 +1,9 @@
+{
+  "name": "HD PDA Notification Icons",
+  "version": "0.1.0",
+  "zip": "HD_PDA_Notification_Icons_by_Expand_{version}",
+  "versionFiles": [
+    "src/README_EN.txt",
+    "src/README_RU.txt"
+  ]
+}
