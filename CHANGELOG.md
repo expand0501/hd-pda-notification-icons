@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.2
+
+- Bloodsucker hunt picture: the bloodsucker has an open mouth with teeth, and is shown closer.
+
 ## 0.7.1
 
 - Research group picture: three hooded stalkers with blacked-out eyes, like the original, instead of three bare heads.

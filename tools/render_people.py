@@ -34,8 +34,34 @@ def hill():
     terrain('grnd/grnd_drygrass1a',5,.35,70,seed=12); g=bpy.data.objects['Ground']
     for v in g.data.vertices: v.co.z+=5.2*math.exp(-((v.co.x+3.5)/9)**2-((v.co.y-8)/7)**2)+1.6*math.exp(-((v.co.x-7)/5)**2-((v.co.y-9)/6)**2)
     camera((0,-14,1.7),(0,8,4.3),38); sun((0,0,0),1.1,.7,(-6,-4,5))
-def bloodsucker(az,size,dx,dz,frame=.3,el=0):
-    blend_lib.HEADS.clear(); figure('krovosos/krovosos',[('stand_threaten_0',frame,(0,0,0))],omf='bloodsucker_animations',rot=180,base='monsters'); h=HEADS[0].copy(); aim(h,az,size,dx,dz,el,70); lights(h,-1,1.7,1.6)
+def maw(c,w=.041,hh=.034,tilt=-12):
+    """Open mouth: the game model has only dark folds there. c = centre of the opening; red lip ring, dark throat, two rows of teeth."""
+    def mat(n,col,ro,sp=.5):
+        m=bpy.data.materials.new(n); m.use_nodes=True; q=m.node_tree.nodes['Principled BSDF']; q.inputs['Base Color'].default_value=(*col,1); q.inputs['Roughness'].default_value=ro; q.inputs['Specular IOR Level'].default_value=sp; return m
+    flesh,dark,bone=mat('flesh',(.1,.03,.02),.55,.3),mat('throat',(.07,.004,.003),.45),mat('tooth',(.42,.31,.17),.5,.3)
+    n=flesh.node_tree; q=n.nodes['Principled BSDF']; t=n.nodes.new('ShaderNodeTexNoise'); t.inputs['Scale'].default_value=95; t.inputs['Detail'].default_value=6; g=n.nodes.new('ShaderNodeValToRGB'); e=g.color_ramp.elements   # mottled like the tentacles
+    e[0].position=.38; e[0].color=(.022,.008,.006,1); e[1].position=.68; e[1].color=(.19,.085,.045,1); x=e.new(.52); x.color=(.085,.02,.012,1); co=n.nodes.new('ShaderNodeTexCoord'); n.links.new(co.outputs['Object'],t.inputs['Vector']); n.links.new(t.outputs['Fac'],g.inputs[0]); n.links.new(g.outputs[0],q.inputs['Base Color'])
+    bu=n.nodes.new('ShaderNodeBump'); bu.inputs['Strength'].default_value=.7; bu.inputs['Distance'].default_value=.003; n.links.new(t.outputs['Fac'],bu.inputs['Height']); n.links.new(bu.outputs[0],q.inputs['Normal'])
+    M=Matrix.Translation(c)@Matrix.Rotation(math.radians(tilt),4,'X')
+    def add(v,f,m):
+        me=bpy.data.meshes.new('maw'); me.from_pydata([M@Vector(x) for x in v],[],f); me.update(); o=bpy.data.objects.new('maw',me); bpy.context.collection.objects.link(o); o.data.materials.append(m[0]); [o.data.materials.append(x) for x in m[1:]]
+        for p_ in me.polygons: p_.use_smooth=True
+        return o
+    N=48; prof=((1.5,.034),(1.28,.01),(1.1,-.003),(.97,-.004),(.87,.008),(.66,.022),(.4,.034),(.02,.04)); v=[]; f=[]   # radius, depth
+    for r,y in prof:
+        for k in range(N):
+            t=2*math.pi*k/N; j=1+.06*math.sin(3*t+1)+.04*math.sin(7*t+r*3)+.02*math.sin(17*t); v.append((math.cos(t)*w*r*j,y,math.sin(t)*hh*r*j))
+    for i in range(len(prof)-1):
+        for k in range(N): f.append((i*N+k,i*N+(k+1)%N,(i+1)*N+(k+1)%N,(i+1)*N+k))
+    o=add(v,f,(flesh,dark))
+    for i,p_ in enumerate(o.data.polygons): p_.material_index=int(i//N>=4)
+    for n,rad,y,ln,wd,off in((20,.93,.0,.0115,.0024,0),(15,.72,.014,.009,.002,.5)):   # outer and inner teeth, pointing inwards
+        for k in range(n):
+            t=2*math.pi*(k+off)/n; l=ln*(1+.45*math.sin(k*2.7)); e=Vector((math.cos(t)*w*rad,y,math.sin(t)*hh*rad)); d=Vector((-math.cos(t),-.45,-math.sin(t)*.9)).normalized(); u=Vector((-math.sin(t),0,math.cos(t))); g=d.cross(u)
+            add([e+(u*math.cos(x)+g*math.sin(x))*wd for x in(i*math.pi/3 for i in range(6))]+[e+d*l],[(i,(i+1)%6,6) for i in range(6)],(bone,))
+def bloodsucker(az,size,dx,dz,frame=.24,el=-6,mouth=(.002,-.2,-.037)):
+    blend_lib.HEADS.clear(); figure('krovosos/krovosos',[('vampire_0',frame,(0,0,0))],omf='bloodsucker_animations',rot=180,base='monsters'); h=HEADS[0].copy(); maw(h+Vector(mouth)); aim(h,az,size,dx,dz,el,70); lights(h,-1,1.7,1.6)
+    light('POINT',h+Vector((0,-.6,-.12)),5,.08,(1,.75,.65),h)
 def uav():
     """The drone has no model in Anomaly: a simple one, like the original picture (pale drop-shaped hull, tail boom, straight wing)."""
     def mat(tex,tint,rough):
@@ -83,7 +109,7 @@ S={
 'Skat_5':lambda:heli((16,-20,40),-.9,(-1,-15,2.3),(.3,0,1.7),50,'grnd/grnd_rostok_grass2',[(4,(-4,-5,-.2),(0,20,10),2)],amb=.9,seed=9),
 'trader':lambda:head('stalker_trader/stalker_trader_1',-6,.46,0,.05,motion='talk_angry_0',frame=.2,omf='trader_animation'),
 'Put_na_plato':hill,
-'Ohota_na_Krovososov':lambda:bloodsucker(-16,.52,.02,-.025),'Bespilotniy_razvedchik':uav,
+'Ohota_na_Krovososov':lambda:bloodsucker(-10,.38,.0,.012),'Bespilotniy_razvedchik':uav,
 }
 if __name__=='__main__':
     os.makedirs(WORK+'cut',exist_ok=True)
