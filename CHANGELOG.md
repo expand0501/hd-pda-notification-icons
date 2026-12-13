@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.7.3
+
+- Bloodsucker hunt picture redone: long fangs over a dark bloody mouth, red tentacles hanging from it, pale skin, dark
+  eyes, darker background.
+
 ## 0.7.2
 
 - Bloodsucker hunt picture: the bloodsucker has an open mouth with teeth, and is shown closer.
