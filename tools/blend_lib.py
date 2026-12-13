@@ -33,6 +33,8 @@ def fix_material(m,rough=.75):
     if not os.path.exists(f): print('MISSING',f)
     if os.path.exists(bf):
         i=N.new('ShaderNodeTexImage'); i.image=bpy.data.images.load(bf,check_existing=True); i.image.colorspace_settings.name='Non-Color'; i.image.alpha_mode='CHANNEL_PACKED'
+        
+        if t.inputs['Vector'].links: L.new(t.inputs['Vector'].links[0].from_socket,i.inputs['Vector'])
         s=N.new('ShaderNodeSeparateColor'); c=N.new('ShaderNodeCombineColor'); v=N.new('ShaderNodeNormalMap'); inv=N.new('ShaderNodeMath'); inv.operation='SUBTRACT'; inv.inputs[0].default_value=1
         L.new(i.outputs['Color'],s.inputs[0]); L.new(i.outputs['Alpha'],c.inputs[0]); L.new(s.outputs[2],inv.inputs[1]); L.new(inv.outputs[0],c.inputs[1]); L.new(s.outputs[1],c.inputs[2])
         L.new(c.outputs[0],v.inputs['Color']); v.inputs['Strength'].default_value=.8; L.new(v.outputs[0],b.inputs['Normal'])
@@ -81,4 +83,4 @@ def surface(tex,tile=2.,wall=False,dark=1.,y=0):
     r=t.image.size[0]/max(1,t.image.size[1]); k.inputs['Scale'].default_value=(24/tile,24/tile*r,1); k.inputs['Location'].default_value=(.31,.17,0)
     h=N.new('ShaderNodeHueSaturation'); h.inputs['Value'].default_value=dark
     L.new(c.outputs['UV'],k.inputs[0]); L.new(k.outputs[0],t.inputs[0]); L.new(t.outputs[0],h.inputs['Color']); L.new(h.outputs[0],b.inputs['Base Color'])
-    b.inputs['Roughness'].default_value=.8; b.inputs['Specular IOR Level'].default_value=.2; o.data.materials.append(m); return o
+    b.inputs['Roughness'].default_value=.8; b.inputs['Specular IOR Level'].default_value=.2; o.data.materials.append(m); fix_material(m); return o

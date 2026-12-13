@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.0
+
+- Item pictures have varied backgrounds inspired by the originals (diamond-pattern orange, peeling plaster, tiles, tread
+  plate, brick, corrugated metal, sand, rubble, wire mesh...) instead of the same few surfaces.
+
 ## 0.3.0
 
 - The 25 item pictures have a painted look (brush strokes, dark contours, stronger colours) and backgrounds in the

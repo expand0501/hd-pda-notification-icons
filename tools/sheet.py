@@ -7,6 +7,7 @@ L=[(k,v) for k,v in man.items() if 'alias' not in v]
 for k,v in man.items(): v['id']=k
 # item pictures that were too blurry to upscale: rendered from the game's models (render_items.py), <work>/render/items
 SAME={'ui_icon_news_trx_common':'Istoriya_dolga','ui_inGame2_Dengi_otdani':'Dengi','ui_inGame2_Dengi_polucheni':'Dengi','ui_inGame2_Predmet_otdan':'Predmet','ui_inGame2_Predmet_poluchen':'Predmet'}
+TINT={'ui_inGame2_Gauss_pushka':1,'ui_inGame3_swiss_knife':1,'ui_inGame3_leatherman_tool':1,'ui_inGame2_Pered_zadaniyami_voennih':.7}   # background recolour strength
 def rendered(k): f='render/items/'+SAME.get(k,re.sub('^ui_inGame[23]_','',k))+'.png'; return f if os.path.exists(f) else None
 def arrow(o,x,up,c):
     """Given = red up, received = green down, as in the original pictures."""
@@ -15,7 +16,7 @@ def arrow(o,x,up,c):
 def raw(v):
     f=rendered(v['id'])
     if f:
-        o=paint(cv2.imread(f),cv2.imread(f"in/{v['n']}.png")[16:-16,16:-16],cv2.imread(f.replace('/items/','/masks/'),-1)[...,3]/255.); o=cv2.resize(o,(v['w'],v['h']),interpolation=cv2.INTER_AREA); m=re.search('_(otdan|poluchen)',v['id'])
+        o=paint(cv2.imread(f),cv2.imread(f"in/{v['n']}.png")[16:-16,16:-16],cv2.imread(f.replace('/items/','/masks/'),-1)[...,3]/255.,TINT.get(v['id'],.45)); o=cv2.resize(o,(v['w'],v['h']),interpolation=cv2.INTER_AREA); m=re.search('_(otdan|poluchen)',v['id'])
         if m and m[1]=='otdan': return arrow(arrow(o,38,True,(40,40,215)),294,True,(40,40,215))
         if m: return arrow(arrow(o,38,False,(50,190,40)),294,False,(50,190,40))
         return o

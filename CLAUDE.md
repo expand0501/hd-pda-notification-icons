@@ -17,15 +17,17 @@ Goal: high-resolution versions of the base game's PDA notification pictures (Exp
 - 25 item ids too blurry to upscale are Blender renders of vanilla Anomaly models on game textures (`tools/render_items.py`,
   scene per picture; `SAME` in `tools/sheet.py` = ids that share one). Same subject as the original where a model exists;
   changed: Radiotechnika (radio, wire, boards), leatherman (the game's model is the closed pouch), PDA (Anomaly's model).
-- The renders get a painted look in `tools/style.py` (2D): soft background in the colours of the original's border, item in
+- The renders get a painted look in `tools/style.py` (2D): background moved towards the colours of the original's border (`TINT` in `sheet.py`), item in
   its own hue with strokes and dark contours (Expand's request 2026-12-13: closer to the original pictures).
+- Each item scene has its own background surface, a game texture close to what the original shows (Expand's request
+  2026-12-13); only money, case and PDA pictures share one between their ids.
 
 ## Rebuild
 Work folder `reports/pda-hd` (generated). Needs `external/unpacked/textures_ui` (textures_ui.db0) and `external/realesrgan`.
 1. `python tools/prep.py`  2. in the work folder: `realesrgan-ncnn-vulkan.exe -i in -o out -n realesrgan-x4plus -s 4 -m <models>`
 3. Item renders: `external/blender/blender.exe --background --python tools/render_items.py -- <picture name>`, one per run;
    then once with the name `masks` (item silhouettes, light run).
-   Needs `external/unpacked/anomaly` (meshes_weapons/dynamics/actors, textures, textures_actors/concrete/weapons dbs).
+   Needs `external/unpacked/anomaly` (meshes_weapons/dynamics/actors, textures, textures_actors/concrete/metal/stone/weapons dbs).
    Ask Expand first: Blender loads coincided with PC crashes on 2026-12-13; keep the denoiser off.
 4. `python tools/pack.py` (`tools/sheet.py` = before/after contact sheets)
 
