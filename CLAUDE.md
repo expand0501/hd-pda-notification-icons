@@ -12,7 +12,7 @@ Goal: high-resolution versions of the base game's PDA notification pictures (Exp
 - **One mip level on purpose**: with mips, `texture_lod` >= 2 halves the loaded size while the rects stay in full-size
   pixels, so every icon would show the wrong area. Because of that the size is 3x (252x143), not 4x: less aliasing at 1080p.
 - Achievement and faction pictures are cut from the larger versions the game has (121x121, 127x56). The frame is
-  redrawn as clean corner brackets, only on pictures that had one.
+  redrawn as clean corner brackets, on every picture (Expand's request 2026-12-13).
 
 - 25 item ids too blurry to upscale are Blender renders of vanilla Anomaly models on game textures (`tools/render_items.py`,
   scene per picture; `SAME` in `tools/sheet.py` = ids that share one). Same subject as the original where a model exists;
@@ -24,7 +24,8 @@ Goal: high-resolution versions of the base game's PDA notification pictures (Exp
 - Suit pictures: actor models frozen in the game motion `cut_scene_idle_0` (crossed arms, Expand's pick 2026-12-13).
 - 33 pictures Expand marked as bad (2026-12-13) are not upscales any more: `tools/render_people.py` (cut-out renders of characters,
   Mi-24, jaw, hill) + `tools/compose.py` (backgrounds from game pictures, larger versions of the subject, level maps, all per id).
-  `sheet.py` takes `render/comp/<id>.png` first. Recognizable faces matter most: use the character's own model, no painted look on them.
+  `sheet.py` takes `render/comp/<id>.png` first. Recognizable faces matter most: use the character's own model, painted look kept light
+  (`art()` in `compose.py`: strokes, contours, colours towards the original; a quarter of the unpainted picture stays. Expand's request 2026-12-13).
   Vano and Flint have no model in Anomaly (their `ui_actor_portrets` pictures, half upscaler, half plain). The drone has no model: built in the script.
   Who is who was matched by eye (Uncle Yar in `Zamanchiviy_biznes`, Garik in `Razgovor_s_glazu_na_glaz` are the least sure).
 - "ГРЕХ" on the Absolver picture is drawn with a font in `compose.py`.

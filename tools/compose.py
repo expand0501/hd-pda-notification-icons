@@ -2,6 +2,7 @@
 the game's own pictures and textures, larger versions of the same subject, level maps. Writes <work>/render/comp/<id>.png (664x376, Absolver 968x968)."""
 import sys,subprocess,random
 from lib import *
+from style import kuwahara
 import json
 from PIL import ImageDraw,ImageFont
 GD=ROOT+'/external/unpacked/anomaly/textures/'; R=WORK+'render/'; OUT=R+'comp/'; W,H=664,376
@@ -48,8 +49,24 @@ def over(bg,n,dx=0,scale=1.,dy=0,flip=False,expo=1.25,gam=1.12,sat=1.22,haze=0,x
     if flip: f,a=f[:,::-1],a[:,::-1]
     M=np.float32([[scale,0,W/2*(1-scale)+dx],[0,scale,H*(1-scale)+dy]]); f=cv2.warpAffine(f*a,M,(W,H),flags=cv2.INTER_CUBIC if scale>1 else cv2.INTER_AREA); a=cv2.warpAffine(a,M,(W,H),flags=cv2.INTER_LINEAR)[...,None]; f=f/np.maximum(a,1e-3)
     f=tone(f,expo,gam,sat,1.08,45); bg=np.asarray(bg,np.float32); wrap=np.clip(blur(1-a[...,0],7)[...,None]-.12,0,1)*.28; f=f*(1-wrap)+blur(bg,14)*wrap; f=f*(1-haze)+blur(bg,40)*haze
-    m=np.zeros((H,W,1),np.float32); m[:,x0:x1]=1; a=a*m; return bg*(1-a)+f*a
-def finish(i,sharp=.55,vig=.28):
+    m=np.zeros((H,W,1),np.float32); m[:,x0:x1]=1; a=a*m; MASK[0]=a[...,0] if MASK[0] is None else np.maximum(MASK[0],a[...,0]); return bg*(1-a)+f*a
+MASK=[None]   # silhouette of the cut-outs in the picture being made
+def art(i,id_,brush=4,back=7,ink=.42,pal=.4,pop=1.35,smooth=26):
+    """Painted look, as style.paint does for the items: brush strokes (finer on the subject), dark contours, colours moved towards the original."""
+    f=np.asarray(i,np.float32)
+    for _ in range(2 if smooth else 0): f=cv2.bilateralFilter(f,9,smooth,4)   # skin pores and grain would turn into black specks
+    m=MASK[0]; h,w=f.shape[:2]
+    if m is None: L=lab(kuwahara(f,brush))
+    else: m=blur(m,1)[...,None]; L=lab(kuwahara(f,brush))*m+lab(kuwahara(f,back))*(1-m)
+    L=L*.75+lab(i)*.25; o=lab(orig(id_))   # a quarter of the unpainted picture keeps the faces' features
+    for c in(1,2):
+        a=L[...,c]; t=o[...,c]; a=a*pop; L[...,c]=a+(t.mean()-a.mean())*pal
+    v=L[...,0]; M,D=v.mean(),v.std()+1e-3; v=(v-M)*(1+(np.clip(o[...,0].std()/D,.9,1.35)-1)*.6)+M+(o[...,0].mean()-M)*pal
+    v=v+.4*(v-blur(v,w/28)); v=v+.5*(v-blur(v,1.7)); k=blur(v,1.2)-blur(v,3); v=v*(1-ink*np.clip(-k/7,0,1))
+    if m is not None: v=v*(1-.45*np.clip(blur(m[...,0],2.4)*(1-m[...,0])*2.2,0,1))   # ink line round the subject
+    if m is not None: v=np.where(v>72,72+(v-72)*.55,v)   # no burnt-out skin
+    L[...,0]=np.clip(v,0,100); return bgr(L).round().astype(np.uint8)
+def finish(i,sharp=.15,vig=.28):
     i=np.asarray(i,np.float32); i=i+sharp*(i-blur(i,1.3))+.12*(i-blur(i,18)); y,x=np.mgrid[-1:1:i.shape[0]*1j,-1:1:i.shape[1]*1j]; return np.clip(i*(1-vig*np.clip((x*x+y*y)/2,0,1)**1.3)[...,None],0,255).round().astype(np.uint8)
 def noise(seed,scales,h=H,w=W):
     r=np.random.default_rng(seed); n=np.zeros((h,w),np.float32)
@@ -98,7 +115,7 @@ EYES=163
 def soft(id_):
     """Scan-lined portrait sheet: half Real-ESRGAN, half plain enlargement plus grain, or the skin and hair look like plastic."""
     a=big(id_,True).astype(np.float32); f,x,y,w,h=E[id_]; p=notch(SH.setdefault(f,dds(f)[...,:3])[y:y+h,x:x+w][1:-1,1:-1]); g=np.random.default_rng(1).normal(0,1,a.shape[:2]).astype(np.float32)
-    return a*.5+cv2.resize(p,a.shape[1::-1],interpolation=cv2.INTER_LANCZOS4)*.5+(blur(g,1.6)*18)[...,None]
+    return a*.5+cv2.resize(p,a.shape[1::-1],interpolation=cv2.INTER_LANCZOS4)*.5+(blur(g,1.6)*6)[...,None]
 def portrait(id_,src,cx,cy,w,clean=False,**t): P[id_]=lambda: finish(tone(crop(soft(src) if clean else big(src),cx,cy,w),**t))
 portrait(K+'Dolgi','ui_inGame2_Vano',.5,.45,1,True,gain=1.25,gamma=1.2,sat=.9)
 portrait(K+'Chuzhie_zaslugi','ui_inGame2_Flint',.5,.45,1,True,gain=1.05,gamma=1.05)
@@ -167,8 +184,9 @@ def crop_ribbon(w,h):
     for c,cw in zip(t,ws): d.text((x,h*S*.5),c,font=f,fill=255,anchor='lm'); x+=cw+sp
     m=np.array(im.resize((w,h),Image.LANCZOS)).astype(np.float32)/255; wear=np.clip((noise(11,((5,1),(3,.6),(16,.7)),h,w)-.28)*6,0,1); sh=np.roll(np.roll(m,2,0),2,1)[...,None]; a=(m*(.72+.28*wear))[...,None]
     r=r*(1-.6*np.clip(blur(sh[...,0],1.5)[...,None],0,1)); return r*(1-a)+np.array((40,92,232),np.float32)*(.8+.3*noise(2,((20,1),(6,.5)),h,w)[...,None])*a
+MAPS=dict(brush=2,ink=.3,smooth=0); ART={K+'Dolgi':dict(brush=3,ink=.25),K+'Chuzhie_zaslugi':dict(brush=3,ink=.25),K+'Karti_mestnosti':MAPS,K+'Put_v_pripyat':MAPS,K+'Mesta_evakuatsii':MAPS}
 if __name__=='__main__':
     os.makedirs(OUT,exist_ok=True)
     for k in P:
-        if len(sys.argv)<2 or any(a in k for a in sys.argv[1:]): cv2.imwrite(OUT+k+'.png',P[k]())
+        if len(sys.argv)<2 or any(a in k for a in sys.argv[1:]): MASK[0]=None; i=P[k](); cv2.imwrite(OUT+k+'.png',i if k==K+'Absolver' else art(i,k,**ART.get(k,{})))
     print(len(P),'pictures')

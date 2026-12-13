@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.7.0
+
+- The 33 pictures replaced in 0.6.0 have a painted look and colours closer to the originals, like the item pictures.
+- Every picture has corner lines: added to the 5 trader / stalker portraits and the 9 square achievement pictures.
+
 ## 0.6.0
 
 - 33 pictures that looked wrong after upscaling are replaced: recognizable faces (Beard, Sultan, Vano, Cardan, Flint,

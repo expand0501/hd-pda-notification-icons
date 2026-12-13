@@ -25,7 +25,6 @@ def raw(v):
     o=cv2.imread(f"out/{v['n']}.png")[64:-64,64:-64]; return cv2.resize(o,(v['w'],v['h']),interpolation=cv2.INTER_AREA if o.shape[1]>v['w'] else cv2.INTER_CUBIC)
 def fin(v):
     o=raw(v)
-    if not v['frame']: return o
     h,w=o.shape[:2]; f=o.astype(np.float32)
     def bl(y0,y1,x0,x1,c,a): f[y0:y1,x0:x1]=f[y0:y1,x0:x1]*(1-a)+np.array(c,np.float32)*a
     I,L_,H_,t=11,52,34,3
