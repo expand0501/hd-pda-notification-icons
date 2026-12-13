@@ -96,22 +96,22 @@ def _():   # swamp mist: the further away, the thicker
     i=over(like(loc('yantar',.5,.4,.95,2),K+'Skat_5',.6),'Skat_5',expo=1.2,haze=.12); g=np.array((150,165,155),np.float32); y=np.mgrid[0:H,0:W][0]/H; m=(np.exp(-((y-.5)/.16)**2)*.5*(.5+.8*noise(4,((90,1),(40,.5)))))[...,None]; i=i*(1-m)+g*m; return finish(tone(i,1,1,1,1.05,50,(-5,3)))
 @pic(K+'Issledovanie_anomaliy')
 def _(): i=crop(big('encyclopedia_anomalies_springboard_image'),.5,.5,.95); return finish(over(tone(i,1.5,1.2,1.1),'Issledovanie_anomaliy',dx=-95,scale=.98))
-@pic(K+'Ohota_na_Krovososov')
-def _(): f,a=cutout('Ohota_na_Krovososov'); return finish(tone(f,.95,1,1.15,1.1,45,(2,6)))
+face('Ohota_na_Krovososov',lambda: loc('red_forest',.4,.5,.7,4),k=.95,part=(0,1,0,.45),expo=1.15,sat=1.45)
 def pair(id_,bg,l,r,dl,dr,**k):
     i=over(bg,l,dx=dl,x1=W,**k); P_=over(i,r,dx=dr,**k); return finish(P_)
 P[K+'Razgovor_s_glazu_na_glaz']=lambda: pair('',tone(blur(tex('ston/ston_stena_pod_09',.8),3),1.25),'Eye_left','Eye_right',-175,165,scale=1.1)
 @pic(K+'Temniy_biznes')
 def _(): n=noise(7,((60,1),(26,.6),(11,.35),(5,.2)))[...,None]; b=np.array((14,20,10))*(1-n)+np.array((26,84,22))*n**1.3*1.3; return pair('',b,'Dark_left','Dark_right',-190,185,scale=1.12)
 @pic(K+'Issledovatelskaya_gruppa')
-def _():   # three photographs with the eyes blacked out
-    o=np.zeros((H,W,3),np.float32); w=W//3+1
-    for j,(n,b) in enumerate((('Man_3',(118,122,120)),('Man_1',(140,140,130)),('Man_2',(112,118,125)))):
-        t=over(np.ones((H,W,3),np.float32)*b*(.75+.4*noise(j,((120,1),(50,.5)))[...,None]),n,scale=1.05)
-        x=j*W//3; o[:,x:x+w-1]=t[:,W//2-w//2:W//2-w//2+w-1][:,:o[:,x:x+w-1].shape[1]]; cv2.rectangle(o,(x+42,EYES-27),(x+w-46,EYES+27),(8,8,8),-1)
-        o[:,max(0,x-3):x+3]=12
-    return finish(o)
-EYES=163
+def _():   # three hooded stalkers in a row, eyes blacked out
+    i=like(loc('agroprom',.5,.55,.7,3),K+'Issledovatelskaya_gruppa',.5); bars=[]
+    for n,dx,dy,sc,bx,by,bw in GROUP:
+        i=over(i,n,dx=dx,dy=dy,scale=sc,flip=n=='Group_left')   # flipped: its hose stays out of the middle face
+        bars.append((bx,by,bw))
+    i=finish(i)
+    for x,y,w in bars: cv2.rectangle(i,(x-w,y-24),(x+w,y+24),(8,8,8),-1,cv2.LINE_AA)
+    return i
+GROUP=(('Group_mid',0,10,1.2,332,159,72),('Group_left',-228,0,1.05,104,165,62),('Group_right',228,0,1.05,560,165,62))
 def soft(id_):
     """Scan-lined portrait sheet: half Real-ESRGAN, half plain enlargement plus grain, or the skin and hair look like plastic."""
     a=big(id_,True).astype(np.float32); f,x,y,w,h=E[id_]; p=notch(SH.setdefault(f,dds(f)[...,:3])[y:y+h,x:x+w][1:-1,1:-1]); g=np.random.default_rng(1).normal(0,1,a.shape[:2]).astype(np.float32)

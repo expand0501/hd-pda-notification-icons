@@ -23,7 +23,7 @@ Goal: high-resolution versions of the base game's PDA notification pictures (Exp
   2026-12-13); only money, case and PDA pictures share one between their ids.
 - Suit pictures: actor models frozen in the game motion `cut_scene_idle_0` (crossed arms, Expand's pick 2026-12-13).
 - 33 pictures Expand marked as bad (2026-12-13) are not upscales any more: `tools/render_people.py` (cut-out renders of characters,
-  Mi-24, jaw, hill) + `tools/compose.py` (backgrounds from game pictures, larger versions of the subject, level maps, all per id).
+  Mi-24, bloodsucker, hill) + `tools/compose.py` (backgrounds from game pictures, larger versions of the subject, level maps, all per id).
   `sheet.py` takes `render/comp/<id>.png` first. Recognizable faces matter most: use the character's own model, painted look kept light
   (`art()` in `compose.py`: strokes, contours, colours towards the original; a quarter of the unpainted picture stays. Expand's request 2026-12-13).
   Vano and Flint have no model in Anomaly (their `ui_actor_portrets` pictures, half upscaler, half plain). The drone has no model: built in the script.
@@ -35,7 +35,7 @@ Work folder `reports/pda-hd` (generated). Needs `external/unpacked/textures_ui` 
 1. `python tools/prep.py`  2. in the work folder: `realesrgan-ncnn-vulkan.exe -i in -o out -n realesrgan-x4plus -s 4 -m <models>`
 3. Item renders: `external/blender/blender.exe --background --python tools/render_items.py -- <picture name>`, one per run;
    then once with the name `masks` (item silhouettes, light run).
-   Needs `external/unpacked/anomaly` (meshes_weapons/dynamics/actors, textures, textures_actors/concrete/metal/stone/weapons dbs).
+   Needs `external/unpacked/anomaly` (meshes (only `meshes/monsters`), meshes_weapons/dynamics/actors, textures, textures_actors/concrete/metal/stone/weapons dbs).
    Ask Expand first: Blender loads coincided with PC crashes on 2026-12-13; keep the denoiser off.
 4. Marked pictures: `blender.exe --background --python tools/render_people.py -- <names>` (dict `S`, several per run), then `python tools/compose.py [id part]`.
 5. `python tools/pack.py` (`tools/sheet.py` = before/after contact sheets)

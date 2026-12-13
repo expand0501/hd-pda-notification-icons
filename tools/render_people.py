@@ -34,8 +34,8 @@ def hill():
     terrain('grnd/grnd_drygrass1a',5,.35,70,seed=12); g=bpy.data.objects['Ground']
     for v in g.data.vertices: v.co.z+=5.2*math.exp(-((v.co.x+3.5)/9)**2-((v.co.y-8)/7)**2)+1.6*math.exp(-((v.co.x-7)/5)**2-((v.co.y-9)/6)**2)
     camera((0,-14,1.7),(0,8,4.3),38); sun((0,0,0),1.1,.7,(-6,-4,5))
-def jaw():
-    item('dynamics/equipments/item_krovosos_jaw',(0,0,.02),(8,0,118),1.6); surface('ston/ston_stena_pod_03',3); world((.6,.66,.75),.5); light('AREA',(-1.8,-1.2,2.4),230,.6,(1,.92,.82)); light('AREA',(2,1.5,1.5),70,.8,(.75,.87,1)); camera((.1,-2.5,1.75),(.0,.0,.3),62)
+def bloodsucker(az,size,dx,dz,frame=.3,el=0):
+    blend_lib.HEADS.clear(); figure('krovosos/krovosos',[('stand_threaten_0',frame,(0,0,0))],omf='bloodsucker_animations',rot=180,base='monsters'); h=HEADS[0].copy(); aim(h,az,size,dx,dz,el,70); lights(h,-1,1.7,1.6)
 def uav():
     """The drone has no model in Anomaly: a simple one, like the original picture (pale drop-shaped hull, tail boom, straight wing)."""
     def mat(tex,tint,rough):
@@ -74,7 +74,7 @@ S={
 'barman':lambda:head('barman/barman',-26,.5,0,.02),
 'balon_1':lambda:head('stalker_neutral/stalker_neytral_balon_1',-8,.5,0,.02,motion='idle_0_idle_0'),
 'Propavshiy_chasovoy':lambda:head('stalker_soldier/stalker_soldier_2_helm_tactic_nogas',52,.4,0,.09,el=-6),
-'Man_1':lambda:head(N+'2_face_5',0,.34,0,.09),'Man_2':lambda:head('stalker_soldier/stalker_soldier_2_face_1',0,.34,0,.09),'Man_3':lambda:head(N+'2_face_3',0,.34,0,.09),
+'Group_left':lambda:head('stalker_freedom/stalker_freedom_2_mas2',8,.36,0,.08),'Group_mid':lambda:head('stalker_neutral/stalker_prizrak',0,.36,0,.08),'Group_right':lambda:head('stalker_neutral/stalker_nimble',-8,.36,0,.08),
 'Zalozhnik':lambda:group([(N+'2_mas3','prisoner_0_sit_idle_0',.4,(0,0,0),-14)],(0,-3.2,.8),(.0,0,.82),100),
 'Issledovanie_anomaliy':lambda:group([(N+'1_mas2','metering_anomalys_1_idle_0',.4,(0,0,0),28)],(0,-4.2,1.0),(.12,0,.75),98),
 'Ohrana_uchenih':lambda:group([('stalker_ecologist/stalker_ecolog','idle_0_idle_0',.4,(-.3,0,0),-14),(N+'2','idle_0_idle_0',.4,(.36,.3,0),172)],(0,-4.6,1.62),(0,0,1.55),104),
@@ -83,7 +83,7 @@ S={
 'Skat_5':lambda:heli((16,-20,40),-.9,(-1,-15,2.3),(.3,0,1.7),50,'grnd/grnd_rostok_grass2',[(4,(-4,-5,-.2),(0,20,10),2)],amb=.9,seed=9),
 'trader':lambda:head('stalker_trader/stalker_trader_1',-6,.46,0,.05,motion='talk_angry_0',frame=.2,omf='trader_animation'),
 'Put_na_plato':hill,
-'Ohota_na_Krovososov':jaw,'Bespilotniy_razvedchik':uav,
+'Ohota_na_Krovososov':lambda:bloodsucker(-16,.52,.02,-.025),'Bespilotniy_razvedchik':uav,
 }
 if __name__=='__main__':
     os.makedirs(WORK+'cut',exist_ok=True)

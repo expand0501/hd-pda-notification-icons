@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.7.1
+
+- Research group picture: three hooded stalkers with blacked-out eyes, like the original, instead of three bare heads.
+- Bloodsucker hunt picture: a bloodsucker with spread tentacles instead of a cut-off jaw.
+
 ## 0.7.0
 
 - The 33 pictures replaced in 0.6.0 have a painted look and colours closer to the originals, like the item pictures.

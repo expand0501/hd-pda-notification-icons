@@ -85,10 +85,10 @@ def surface(tex,tile=2.,wall=False,dark=1.,y=0):
     L.new(c.outputs['UV'],k.inputs[0]); L.new(k.outputs[0],t.inputs[0]); L.new(t.outputs[0],h.inputs['Color']); L.new(h.outputs[0],b.inputs['Base Color'])
     b.inputs['Roughness'].default_value=.8; b.inputs['Specular IOR Level'].default_value=.2; o.data.materials.append(m); fix_material(m); return o
 HEADS=[]
-def figure(model,poses,omf='stalker_scripts_animation',rot=0):
+def figure(model,poses,omf='stalker_scripts_animation',rot=0,base='actors'):
     """Character in game animation poses: poses = [(motion, frame 0..1, loc)]; returns the frozen meshes per pose."""
-    new,ms=load('actors/'+model); arm=next(o for o in new if o.type=='ARMATURE'); bpy.context.view_layer.objects.active=arm; arm.select_set(True)
-    bpy.ops.xray_import.omf(directory=GD+'meshes/actors'+os.sep,files=[{'name':omf+'.omf'}],import_motions=True,import_bone_parts=True)
+    new,ms=load(base+'/'+model); arm=next(o for o in new if o.type=='ARMATURE'); bpy.context.view_layer.objects.active=arm; arm.select_set(True)
+    bpy.ops.xray_import.omf(directory=GD+'meshes/'+base+os.sep,files=[{'name':omf+'.omf'}],import_motions=True,import_bone_parts=True)
     for o in ms:
         for s in o.material_slots: fix_material(s.material)
     out=[]; arm.animation_data_create(); sc=bpy.context.scene
