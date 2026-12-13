@@ -3,7 +3,21 @@ from lib import *
 import json
 man=json.load(open('man.json'))
 L=[(k,v) for k,v in man.items() if 'alias' not in v]
+for k,v in man.items(): v['id']=k
+# item pictures that were too blurry to upscale: rendered from the game's models (render_items.py), <work>/render/items
+SAME={'ui_icon_news_trx_common':'Istoriya_dolga','ui_inGame2_Dengi_otdani':'Dengi','ui_inGame2_Dengi_polucheni':'Dengi','ui_inGame2_Predmet_otdan':'Predmet','ui_inGame2_Predmet_poluchen':'Predmet'}
+def rendered(k): f='render/items/'+SAME.get(k,re.sub('^ui_inGame[23]_','',k))+'.png'; return f if os.path.exists(f) else None
+def arrow(o,x,up,c):
+    """Given = red up, received = green down, as in the original pictures."""
+    S=8; b=cv2.resize(o,None,fx=S,fy=S,interpolation=cv2.INTER_CUBIC); p=np.array([(0,-34),(20,-8),(10,-8),(10,34),(-10,34),(-10,-8),(-20,-8)]); p=p if up else -p
+    q=((p+(x,94))*S).astype(np.int32); cv2.polylines(b,[q],True,(15,15,15),5*S); cv2.fillPoly(b,[q],c); return cv2.resize(b,o.shape[1::-1],interpolation=cv2.INTER_AREA)
 def raw(v):
+    f=rendered(v['id'])
+    if f:
+        o=cv2.resize(cv2.imread(f),(v['w'],v['h']),interpolation=cv2.INTER_AREA); m=re.search('_(otdan|poluchen)',v['id'])
+        if m and m[1]=='otdan': return arrow(arrow(o,38,True,(40,40,215)),294,True,(40,40,215))
+        if m: return arrow(arrow(o,38,False,(50,190,40)),294,False,(50,190,40))
+        return o
     o=cv2.imread(f"out/{v['n']}.png")[64:-64,64:-64]; return cv2.resize(o,(v['w'],v['h']),interpolation=cv2.INTER_AREA if o.shape[1]>v['w'] else cv2.INTER_CUBIC)
 def fin(v):
     o=raw(v)

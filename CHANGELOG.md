@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.0
+
+- 25 blurry item pictures are now renders of the game's own 3D models: ammo, medkits, food, suits, money, cases,
+  gauss rifle, grenades, PDA, laptop, tools, backpack, electronics and knives.
+
 ## 0.1.0
 
 - First version: 145 notification pictures at about 3x resolution.

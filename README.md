@@ -8,7 +8,8 @@ news, tips, items, ranks, achievements and the main trader portraits (145 pictur
 Install with MO2, any priority; it can be added or removed mid-playthrough. No settings. See the
 [English instructions](src/README_EN.txt) or the [Russian instructions](src/README_RU.txt).
 
-By Expand. Made from the original Anomaly pictures with [Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN).
+By Expand. Made from the original Anomaly pictures with [Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN);
+25 item pictures are renders of the game's own 3D models.
 
 ## По-русски
 

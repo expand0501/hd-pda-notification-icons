@@ -14,10 +14,17 @@ Goal: high-resolution versions of the base game's PDA notification pictures (Exp
 - Achievement and faction pictures are cut from the larger versions the game has (121x121, 127x56). The frame is
   redrawn as clean corner brackets, only on pictures that had one.
 
+- 25 item ids too blurry to upscale are Blender renders of vanilla Anomaly models on game textures (`tools/render_items.py`,
+  scene per picture; `SAME` in `tools/sheet.py` = ids that share one). Same subject as the original where a model exists;
+  changed: Radiotechnika (radio, wire, boards), leatherman (the game's model is the closed pouch), PDA (Anomaly's model).
+
 ## Rebuild
 Work folder `reports/pda-hd` (generated). Needs `external/unpacked/textures_ui` (textures_ui.db0) and `external/realesrgan`.
 1. `python tools/prep.py`  2. in the work folder: `realesrgan-ncnn-vulkan.exe -i in -o out -n realesrgan-x4plus -s 4 -m <models>`
-3. `python tools/pack.py` (`tools/sheet.py` = before/after contact sheets)
+3. Item renders: `external/blender/blender.exe --background --python tools/render_items.py -- <picture name>`, one per run.
+   Needs `external/unpacked/anomaly` (meshes_weapons/dynamics/actors, textures, textures_actors/concrete/weapons dbs).
+   Ask Expand first: Blender loads coincided with PC crashes on 2026-12-13; keep the denoiser off.
+4. `python tools/pack.py` (`tools/sheet.py` = before/after contact sheets)
 
 ## Related installed mods
 - PDA Message Portrait Size (ours): enlarges the notification picture, where the gain shows most.
