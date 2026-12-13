@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.4
+
+- Bloodsucker hunt picture: back to the one from 0.7.1 (spread tentacles), with a dark shadow where the mouth is.
+
 ## 0.7.3
 
 - Bloodsucker hunt picture redone: long fangs over a dark bloody mouth, red tentacles hanging from it, pale skin, dark

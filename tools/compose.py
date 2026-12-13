@@ -96,10 +96,14 @@ def _():   # swamp mist: the further away, the thicker
     i=over(like(loc('yantar',.5,.4,.95,2),K+'Skat_5',.6),'Skat_5',expo=1.2,haze=.12); g=np.array((150,165,155),np.float32); y=np.mgrid[0:H,0:W][0]/H; m=(np.exp(-((y-.5)/.16)**2)*.5*(.5+.8*noise(4,((90,1),(40,.5)))))[...,None]; i=i*(1-m)+g*m; return finish(tone(i,1,1,1,1.05,50,(-5,3)))
 @pic(K+'Issledovanie_anomaliy')
 def _(): i=crop(big('encyclopedia_anomalies_springboard_image'),.5,.5,.95); return finish(over(tone(i,1.5,1.2,1.1),'Issledovanie_anomaliy',dx=-95,scale=.98))
-@pic(K+'Ohota_na_Krovososov')
-def _():   # dark warm light, edges fall off
-    i=finish(over(like(loc('red_forest',.4,.5,.7,7),K+'Ohota_na_Krovososov',.95,(0,1,0,.45))*.6,'Ohota_na_Krovososov',expo=1.0,sat=1.1)); y,x=np.mgrid[:H,:W]
-    return np.clip(i*(np.clip(1.25-.75*np.hypot((x-W/2)/W*1.7,(y-H*.45)/H*.8)**1.5,.35,1.06)[...,None]*np.float32([.86,.97,1.05])),0,255).astype(np.uint8)
+face('Ohota_na_Krovososov',lambda: loc('red_forest',.4,.5,.7,4),k=.95,part=(0,1,0,.45),expo=1.15,sat=1.45)
+def shade(id_,x,y,rx,ry,k,turn=0):
+    """Soft shadow on a finished picture, before the painting."""
+    f=P[K+id_]
+    def g():
+        m=np.zeros((H,W),np.float32); cv2.ellipse(m,(x,y),(rx,ry),turn,0,360,1,-1,cv2.LINE_AA); return np.clip(np.asarray(f(),np.float32)*(1-k*blur(m,6))[...,None],0,255).astype(np.uint8)
+    P[K+id_]=g
+shade('Ohota_na_Krovososov',357,172,29,24,.85)   # the mouth: the game model has only folds there
 def pair(id_,bg,l,r,dl,dr,**k):
     i=over(bg,l,dx=dl,x1=W,**k); P_=over(i,r,dx=dr,**k); return finish(P_)
 P[K+'Razgovor_s_glazu_na_glaz']=lambda: pair('',tone(blur(tex('ston/ston_stena_pod_09',.8),3),1.25),'Eye_left','Eye_right',-175,165,scale=1.1)
@@ -187,7 +191,7 @@ def crop_ribbon(w,h):
     for c,cw in zip(t,ws): d.text((x,h*S*.5),c,font=f,fill=255,anchor='lm'); x+=cw+sp
     m=np.array(im.resize((w,h),Image.LANCZOS)).astype(np.float32)/255; wear=np.clip((noise(11,((5,1),(3,.6),(16,.7)),h,w)-.28)*6,0,1); sh=np.roll(np.roll(m,2,0),2,1)[...,None]; a=(m*(.72+.28*wear))[...,None]
     r=r*(1-.6*np.clip(blur(sh[...,0],1.5)[...,None],0,1)); return r*(1-a)+np.array((40,92,232),np.float32)*(.8+.3*noise(2,((20,1),(6,.5)),h,w)[...,None])*a
-MAPS=dict(brush=2,ink=.3,smooth=0); ART={K+'Ohota_na_Krovososov':dict(brush=3,ink=.25,pal=.15,pop=1.15,smooth=40),K+'Dolgi':dict(brush=3,ink=.25),K+'Chuzhie_zaslugi':dict(brush=3,ink=.25),K+'Karti_mestnosti':MAPS,K+'Put_v_pripyat':MAPS,K+'Mesta_evakuatsii':MAPS}
+MAPS=dict(brush=2,ink=.3,smooth=0); ART={K+'Dolgi':dict(brush=3,ink=.25),K+'Chuzhie_zaslugi':dict(brush=3,ink=.25),K+'Karti_mestnosti':MAPS,K+'Put_v_pripyat':MAPS,K+'Mesta_evakuatsii':MAPS}
 if __name__=='__main__':
     os.makedirs(OUT,exist_ok=True)
     for k in P:

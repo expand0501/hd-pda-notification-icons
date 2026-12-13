@@ -34,64 +34,8 @@ def hill():
     terrain('grnd/grnd_drygrass1a',5,.35,70,seed=12); g=bpy.data.objects['Ground']
     for v in g.data.vertices: v.co.z+=5.2*math.exp(-((v.co.x+3.5)/9)**2-((v.co.y-8)/7)**2)+1.6*math.exp(-((v.co.x-7)/5)**2-((v.co.y-9)/6)**2)
     camera((0,-14,1.7),(0,8,4.3),38); sun((0,0,0),1.1,.7,(-6,-4,5))
-def maw(c,w=.034,hh=.027,tilt=-8):
-    """Open mouth after Expand's reference picture: the game model has only dark folds there. c = centre of the opening; dark throat with a thin bloody rim, long uneven fangs hanging from the upper jaw, drool."""
-    def mat(n,col,ro,sp=.5):
-        m=bpy.data.materials.new(n); m.use_nodes=True; q=m.node_tree.nodes['Principled BSDF']; q.inputs['Base Color'].default_value=(*col,1); q.inputs['Roughness'].default_value=ro; q.inputs['Specular IOR Level'].default_value=sp; return m
-    flesh,dark,bone,wet=mat('flesh',(.09,.008,.006),.35),mat('throat',(.012,.001,.001),.7,.1),mat('tooth',(.4,.3,.15),.35),mat('drool',(.3,.16,.12),.15)
-    M=Matrix.Translation(c)@Matrix.Rotation(math.radians(tilt),4,'X')
-    def add(v,f,m):
-        me=bpy.data.meshes.new('maw'); me.from_pydata([M@Vector(x) for x in v],[],f); me.update(); o=bpy.data.objects.new('maw',me); bpy.context.collection.objects.link(o); [o.data.materials.append(x) for x in m]
-        for p_ in me.polygons: p_.use_smooth=True
-        return o
-    N=64; prof=((1.35,.03),(1.14,.008),(1.,.002),(.9,.01),(.7,.026),(.4,.04),(.02,.045)); v=[]; f=[]   # radius, depth
-    for r,y in prof:
-        for k in range(N):
-            t=2*math.pi*k/N; j=1+.05*math.sin(3*t+1)+.05*math.sin(7*t+r*3)+.04*math.sin(17*t); v.append((math.cos(t)*w*r*j,y,math.sin(t)*hh*r*j))
-    for i in range(len(prof)-1):
-        for k in range(N): f.append((i*N+k,i*N+(k+1)%N,(i+1)*N+(k+1)%N,(i+1)*N+k))
-    o=add(v,f,(flesh,dark))
-    for i,p_ in enumerate(o.data.polygons): p_.material_index=int(i//N>=2)
-    def spike(e,d,l,wd,m,n=5):   # slightly curved cone
-        u=d.cross(Vector((0,1,0))).normalized(); g=d.cross(u); R=8; v=[]
-        for i in range(n):
-            q=i/(n-1); z=e+d*l*q+Vector((0,.12*l*q*q,0)); v+=[z+(u*math.cos(x)+g*math.sin(x))*wd*(1-q)**.7 for x in(k*2*math.pi/R for k in range(R))]
-        add(v,[(i*R+k,i*R+(k+1)%R,(i+1)*R+(k+1)%R,(i+1)*R+k) for i in range(n-1) for k in range(R)],(m,))
-    for x,l in((-.9,.009),(-.64,.015),(-.4,.024),(-.15,.016),(.1,.027),(.35,.017),(.6,.022),(.86,.01)):
-        spike(Vector((x*w,-.004+.012*x*x,hh*(1.02*math.sqrt(1-x*x*.85))+.002)),Vector((-.12*x,-.1,-1)).normalized(),l,.0029,bone)
-    for x,l in((-.6,.007),(-.3,.009),(.05,.007),(.4,.009),(.7,.006)): spike(Vector((x*w,.004,-hh*.9*math.sqrt(1-x*x))),Vector((0,-.2,1)).normalized(),l,.0024,bone)
-    for x,l in((-.42,.04),(.62,.035)): spike(Vector((x*w,-.006,hh*.5)),Vector((.03,0,-1)).normalized(),l,.0006,wet)
-def bloody(m,c,eyes):
-    """Skin paler and greyer, wet blood round the mouth and down the tentacles, dark eyes."""
-    nt=m.node_tree; N=nt.nodes; L=nt.links; b=next(n for n in N if n.type=='BSDF_PRINCIPLED'); src=b.inputs['Base Color'].links[0].from_socket
-    geo=N.new('ShaderNodeNewGeometry').outputs['Position']
-    def vm(op,x,y):
-        n=N.new('ShaderNodeVectorMath'); n.operation=op; L.new(x,n.inputs[0]); n.inputs[1].default_value=y; return n
-    def rng(x,a0,a1,b0,b1):
-        n=N.new('ShaderNodeMapRange'); L.new(x,n.inputs['Value']); [setattr(n.inputs[k],'default_value',v) for k,v in zip(('From Min','From Max','To Min','To Max'),(a0,a1,b0,b1))]; return n.outputs[0]
-    def mt(op,x,y):
-        n=N.new('ShaderNodeMath'); n.operation=op; n.use_clamp=op!='SUBTRACT'; L.new(x,n.inputs[0]); L.new(y,n.inputs[1]) if hasattr(y,'links') else setattr(n.inputs[1],'default_value',y); return n.outputs[0]
-    def mix(f,x,y,t='MIX'):
-        n=N.new('ShaderNodeMixRGB'); n.blend_type=t; L.new(f,n.inputs[0]) if hasattr(f,'links') else setattr(n.inputs[0],'default_value',f); L.new(x,n.inputs[1]) if hasattr(x,'links') else setattr(n.inputs[1],'default_value',x); L.new(y,n.inputs[2]) if hasattr(y,'links') else setattr(n.inputs[2],'default_value',y); return n.outputs[0]
-    hs=N.new('ShaderNodeHueSaturation'); hs.inputs['Saturation'].default_value=.5; hs.inputs['Value'].default_value=1.15; L.new(src,hs.inputs['Color']); skin=mix(.35,hs.outputs[0],(.75,.8,.6,1),'MULTIPLY')
-    d=vm('LENGTH',vm('MULTIPLY',vm('SUBTRACT',geo,c).outputs[0],(1,.8,1)).outputs[0],(0,0,0)).outputs['Value']
-    no=N.new('ShaderNodeTexNoise'); no.inputs['Scale'].default_value=70; no.inputs['Detail'].default_value=7; L.new(geo,no.inputs['Vector'])
-    front=rng(vm('DOT_PRODUCT',vm('SUBTRACT',geo,c).outputs[0],(0,1,0)).outputs['Value'],.05,.085,1,0)   # not the chest behind
-    at=N.new('ShaderNodeAttribute'); at.attribute_name='tent'
-    f=mt('MULTIPLY',mt('MULTIPLY',mt('ADD',rng(d,.03,.085,.8,0),mt('SUBTRACT',rng(no.outputs['Fac'],.35,.65,0,.5),.2)),rng(d,.05,.095,1,0)),front); f=mt('MAXIMUM',f,mt('MULTIPLY',at.outputs['Fac'],mt('ADD',rng(no.outputs['Fac'],.3,.6,.45,.95),0)))
-    red=mix(rng(no.outputs['Fac'],.35,.7,0,1),(.02,.002,.002,1),(.11,.01,.008,1)); out=mix(f,skin,mix(.72,src,red))
-    for e in eyes: out=mix(rng(vm('LENGTH',vm('MULTIPLY',vm('SUBTRACT',geo,e).outputs[0],(1,.15,1)).outputs[0],(0,0,0)).outputs['Value'],.010,.02,.9,0),out,(.006,.004,.003,1))
-    L.new(out,b.inputs['Base Color'])
-def bloodsucker(az,size,dx,dz,frame=.31,el=-13,mouth=(.004,-.188,-.034),thick=.005):
-    blend_lib.HEADS.clear(); r=figure('krovosos/krovosos',[('vampire_0',frame,(0,0,0))],omf='bloodsucker_animations',rot=180,base='monsters')[0]; h=HEADS[0].copy(); c=h+Vector(mouth)
-    for m in {s.material for o in r for s in o.material_slots}: bloody(m,c,[h+Vector((-.025,-.17,.076)),h+Vector((.041,-.15,.078))])
-    for o in r:   # thicker tentacles, marked for the blood; rounder shapes
-        at=o.data.attributes.new('tent','FLOAT','POINT')
-        for v in o.data.vertices:
-            p=v.co-h
-            if p.y<-.13 and -.4<p.z<-.06: k=min(1,(-.06-p.z)/.03); v.co+=v.normal*thick*k; at.data[v.index].value=k
-        import bmesh; bm=bmesh.new(); bm.from_mesh(o.data); bmesh.ops.remove_doubles(bm,verts=bm.verts,dist=1e-5); bm.to_mesh(o.data); bm.free(); o.modifiers.new('s','SUBSURF').render_levels=2
-    maw(c); aim(h,az,size,dx,dz,el,60); lights(h+Vector((0,-.1,.05)),-1,.8,1.6,(1,.84,.62)); light('POINT',h+Vector((.05,-.5,-.1)),3.5,.08,(1,.8,.65),h)
+def bloodsucker(az,size,dx,dz,frame=.3,el=0):
+    blend_lib.HEADS.clear(); figure('krovosos/krovosos',[('stand_threaten_0',frame,(0,0,0))],omf='bloodsucker_animations',rot=180,base='monsters'); h=HEADS[0].copy(); aim(h,az,size,dx,dz,el,70); lights(h,-1,1.7,1.6)
 def uav():
     """The drone has no model in Anomaly: a simple one, like the original picture (pale drop-shaped hull, tail boom, straight wing)."""
     def mat(tex,tint,rough):
@@ -139,7 +83,7 @@ S={
 'Skat_5':lambda:heli((16,-20,40),-.9,(-1,-15,2.3),(.3,0,1.7),50,'grnd/grnd_rostok_grass2',[(4,(-4,-5,-.2),(0,20,10),2)],amb=.9,seed=9),
 'trader':lambda:head('stalker_trader/stalker_trader_1',-6,.46,0,.05,motion='talk_angry_0',frame=.2,omf='trader_animation'),
 'Put_na_plato':hill,
-'Ohota_na_Krovososov':lambda:bloodsucker(-4,.37,.0,.032),'Bespilotniy_razvedchik':uav,
+'Ohota_na_Krovososov':lambda:bloodsucker(-16,.52,.02,-.025),'Bespilotniy_razvedchik':uav,
 }
 if __name__=='__main__':
     os.makedirs(WORK+'cut',exist_ok=True)

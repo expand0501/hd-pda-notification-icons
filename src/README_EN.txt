@@ -1,4 +1,4 @@
-HD PDA Notification Icons 0.7.3 by Expand
+HD PDA Notification Icons 0.7.4 by Expand
 
 Sharper versions of 145 pictures from the base game: faction and Zone news, tips, items received, ranks,
 achievements and the main trader portraits. About three times the original resolution, without the scanlines
@@ -13,6 +13,7 @@ Made from the original Anomaly pictures with Real-ESRGAN (AI upscaler); very sma
 About 50 pictures (items, suits, faces, helicopters...) are new renders, nearly all of the game's own 3D models;
 some others use larger pictures and maps from the game.
 
+0.7.4 - bloodsucker hunt picture: back to the 0.7.1 version, with a darker mouth.
 0.7.3 - bloodsucker hunt picture redone: long fangs, bloody mouth and tentacles, darker light.
 0.7.2 - bloodsucker hunt picture: open mouth with teeth, closer view.
 0.7.1 - new research group and bloodsucker hunt pictures, closer to the originals.
