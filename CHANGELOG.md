@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.1
+
+- Readable names on five faction patches: Freedom ("ВОЛЯ", as on the game's own patch), Duty, Monolith, Army and
+  Renegades. Freedom, Duty and Renegades also use the larger patch pictures the game has, so the emblems are sharper.
+
 ## 1.0.0
 
 - First stable release. Same pictures as 0.7.4.

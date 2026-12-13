@@ -29,6 +29,9 @@ Goal: high-resolution versions of the base game's PDA notification pictures (Exp
   Vano and Flint have no model in Anomaly (their `ui_actor_portrets` pictures, half upscaler, half plain). The drone has no model: built in the script.
   Who is who was matched by eye (Uncle Yar in `Zamanchiviy_biznes`, Garik in `Razgovor_s_glazu_na_glaz` are the least sure).
 - "ГРЕХ" on the Absolver picture is drawn with a font in `compose.py`.
+- Names on the Freedom, Duty, Monolith, Army and Renegades patches are drawn with fonts in `tools/patches.py` (Expand's request
+  2026-12-13: readable text); the first two and Renegades take the emblem from `act_faction_badges_tfw*.dds` (textures_act).
+  Freedom reads "ВОЛЯ" because the game's own patch does.
 
 ## Rebuild
 Work folder `reports/pda-hd` (generated). Needs `external/unpacked/textures_ui` (textures_ui.db0) and `external/realesrgan`.
@@ -37,7 +40,7 @@ Work folder `reports/pda-hd` (generated). Needs `external/unpacked/textures_ui` 
    then once with the name `masks` (item silhouettes, light run).
    Needs `external/unpacked/anomaly` (meshes (only `meshes/monsters`), meshes_weapons/dynamics/actors, textures, textures_actors/concrete/metal/stone/weapons dbs).
    Ask Expand first: Blender loads coincided with PC crashes on 2026-12-13; keep the denoiser off.
-4. Marked pictures: `blender.exe --background --python tools/render_people.py -- <names>` (dict `S`, several per run), then `python tools/compose.py [id part]`.
+4. Marked pictures: `blender.exe --background --python tools/render_people.py -- <names>` (dict `S`, several per run), then `python tools/compose.py [id part]`; faction patches: `python tools/patches.py [id part]`.
 5. `python tools/pack.py` (`tools/sheet.py` = before/after contact sheets)
 
 ## Related installed mods
@@ -48,4 +51,4 @@ Work folder `reports/pda-hd` (generated). Needs `external/unpacked/textures_ui` 
   unstretched would show them 3x too big.
 - Not checked: whether a non-GAMMA mod in Expand's build redefines the same ids (ours wins by file name unless its name
   sorts later). gamma-main and dev2: spot-checked ids, none redefined.
-- The text on the Duty patch is garbled (the source is too small).
+- 1.0.1 (patch lettering) not checked in game yet.
