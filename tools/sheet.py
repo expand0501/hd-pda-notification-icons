@@ -1,6 +1,7 @@
 """Finished pictures (raw + frame); run directly for before/after contact sheets."""
 from lib import *
 import json
+from style import paint
 man=json.load(open('man.json'))
 L=[(k,v) for k,v in man.items() if 'alias' not in v]
 for k,v in man.items(): v['id']=k
@@ -14,7 +15,7 @@ def arrow(o,x,up,c):
 def raw(v):
     f=rendered(v['id'])
     if f:
-        o=cv2.resize(cv2.imread(f),(v['w'],v['h']),interpolation=cv2.INTER_AREA); m=re.search('_(otdan|poluchen)',v['id'])
+        o=paint(cv2.imread(f),cv2.imread(f"in/{v['n']}.png")[16:-16,16:-16],cv2.imread(f.replace('/items/','/masks/'),-1)[...,3]/255.); o=cv2.resize(o,(v['w'],v['h']),interpolation=cv2.INTER_AREA); m=re.search('_(otdan|poluchen)',v['id'])
         if m and m[1]=='otdan': return arrow(arrow(o,38,True,(40,40,215)),294,True,(40,40,215))
         if m: return arrow(arrow(o,38,False,(50,190,40)),294,False,(50,190,40))
         return o

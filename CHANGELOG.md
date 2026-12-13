@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.0
+
+- The 25 item pictures have a painted look (brush strokes, dark contours, stronger colours) and backgrounds in the
+  colours of the original pictures.
+
 ## 0.2.0
 
 - 25 blurry item pictures are now renders of the game's own 3D models: ammo, medkits, food, suits, money, cases,

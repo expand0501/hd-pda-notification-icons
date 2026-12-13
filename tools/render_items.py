@@ -1,5 +1,6 @@
 """Render item pictures from the game's own models, one per Blender run (see CLAUDE.md "Rebuild").
-blender.exe --background --python render_items.py -- <picture name>; writes <work>/render/items/<name>.png, used by sheet.py."""
+blender.exe --background --python render_items.py -- <picture name>; writes <work>/render/items/<name>.png, used by sheet.py.
+Name "masks": the silhouettes of all pictures in one light run, <work>/render/masks."""
 import sys,os; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from blend_lib import *
 D='dynamics/'; DEV=D+'devices/'; Q=D+'equipments/quest/'; MED=D+'equipments/medical/'; AM=D+'weapons/wpn_ammo/'; G=D+'weapons/wpn_grenades/'
@@ -37,4 +38,10 @@ S={
 'Krazha':lambda:(table('crete/crete_dirt_2',cam=(0,-2.7,1.9),at=(0,0,.28)),item(D+'equipments/blue_box',(0,.05,0),(0,0,-20),1.6)),
 }
 if __name__=='__main__':
-    n=sys.argv[sys.argv.index('--')+1]; os.makedirs(WORK+'items',exist_ok=True); reset(); S[n](); render(WORK+f'items/{n}.png',664,376)
+    n=sys.argv[sys.argv.index('--')+1]; os.makedirs(WORK+'masks',exist_ok=True); os.makedirs(WORK+'items',exist_ok=True)
+    if n=='masks':   # item silhouettes for style.py: no background, 8 samples, light
+        for n in S:
+            reset(); S[n](); s=bpy.context.scene; s.cycles.samples=8; s.cycles.max_bounces=0; s.render.film_transparent=True; s.render.image_settings.color_mode='RGBA'
+            for o in [o for o in bpy.data.objects if o.type=='MESH' and o.name.startswith('Plane')]: bpy.data.objects.remove(o)
+            render(WORK+f'masks/{n}.png',664,376)
+    else: reset(); S[n](); render(WORK+f'items/{n}.png',664,376)
