@@ -14,6 +14,8 @@ def arrow(o,x,up,c):
     S=8; b=cv2.resize(o,None,fx=S,fy=S,interpolation=cv2.INTER_CUBIC); p=np.array([(0,-34),(20,-8),(10,-8),(10,34),(-10,34),(-10,-8),(-20,-8)]); p=p if up else -p
     q=((p+(x,94))*S).astype(np.int32); cv2.polylines(b,[q],True,(15,15,15),5*S); cv2.fillPoly(b,[q],c); return cv2.resize(b,o.shape[1::-1],interpolation=cv2.INTER_AREA)
 def raw(v):
+    f='render/comp/'+v['id']+'.png'   # compose.py: replaces the upscale
+    if os.path.exists(f): return cv2.resize(cv2.imread(f),(v['w'],v['h']),interpolation=cv2.INTER_AREA)
     f=rendered(v['id'])
     if f:
         o=paint(cv2.imread(f),cv2.imread(f"in/{v['n']}.png")[16:-16,16:-16],cv2.imread(f.replace('/items/','/masks/'),-1)[...,3]/255.,TINT.get(v['id'],.45),1.15 if 'Vipolnil' in v['id'] else 1.45); o=cv2.resize(o,(v['w'],v['h']),interpolation=cv2.INTER_AREA); m=re.search('_(otdan|poluchen)',v['id'])

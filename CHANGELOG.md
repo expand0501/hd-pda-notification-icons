@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.0
+
+- 33 pictures that looked wrong after upscaling are replaced: recognizable faces (Beard, Sultan, Vano, Cardan, Flint,
+  Sidorovich, Barkeep...), crashed Mi-24 helicopters, drone, hostage, sentry, mutants, maps, emission, Compass artefact.
+- The ribbon on the Sin emblem reads "ГРЕХ" again.
+
 ## 0.5.0
 
 - The four Duty and Freedom suit pictures ("completed tasks for...") show a stalker standing with crossed arms, head

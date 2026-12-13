@@ -84,6 +84,7 @@ def surface(tex,tile=2.,wall=False,dark=1.,y=0):
     h=N.new('ShaderNodeHueSaturation'); h.inputs['Value'].default_value=dark
     L.new(c.outputs['UV'],k.inputs[0]); L.new(k.outputs[0],t.inputs[0]); L.new(t.outputs[0],h.inputs['Color']); L.new(h.outputs[0],b.inputs['Base Color'])
     b.inputs['Roughness'].default_value=.8; b.inputs['Specular IOR Level'].default_value=.2; o.data.materials.append(m); fix_material(m); return o
+HEADS=[]
 def figure(model,poses,omf='stalker_scripts_animation',rot=0):
     """Character in game animation poses: poses = [(motion, frame 0..1, loc)]; returns the frozen meshes per pose."""
     new,ms=load('actors/'+model); arm=next(o for o in new if o.type=='ARMATURE'); bpy.context.view_layer.objects.active=arm; arm.select_set(True)
@@ -101,6 +102,7 @@ def figure(model,poses,omf='stalker_scripts_animation',rot=0):
             n=bpy.data.objects.new('fig',me); sc.collection.objects.link(n); r.append(n)
         P=[v.co for n in r for v in n.data.vertices]; c=Vector((sum(p.x for p in P)/len(P)-loc[0],sum(p.y for p in P)/len(P)-loc[1],0))
         for n in r: n.data.transform(Matrix.Translation(-c))   # some motions move away from the origin
+        h=arm.pose.bones.get('bip01_head'); HEADS.append(Matrix.Translation(Vector(loc)-c)@Matrix.Rotation(math.radians(rot),4,'Z')@(arm.matrix_world@h.matrix).translation if h else None)   # neck joint
         out.append(r)
     for o in new: bpy.data.objects.remove(o)
     return out
