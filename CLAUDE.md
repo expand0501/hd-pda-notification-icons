@@ -21,6 +21,7 @@ Goal: high-resolution versions of the base game's PDA notification pictures (Exp
   its own hue with strokes and dark contours (Expand's request 2026-12-13: closer to the original pictures).
 - Each item scene has its own background surface, a game texture close to what the original shows (Expand's request
   2026-12-13); only money, case and PDA pictures share one between their ids.
+- Suit pictures: actor models frozen in the game motion `cut_scene_idle_0` (crossed arms, Expand's pick 2026-12-13).
 
 ## Rebuild
 Work folder `reports/pda-hd` (generated). Needs `external/unpacked/textures_ui` (textures_ui.db0) and `external/realesrgan`.

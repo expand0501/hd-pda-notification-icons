@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.0
+
+- The four Duty and Freedom suit pictures ("completed tasks for...") show a stalker standing with crossed arms, head
+  included, instead of a headless T-pose.
+
 ## 0.4.0
 
 - Item pictures have varied backgrounds inspired by the originals (diamond-pattern orange, peeling plaster, tiles, tread

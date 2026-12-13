@@ -10,7 +10,7 @@ def kuwahara(f,r):
         q=1/(1+(np.sqrt(s)/6)**6); num+=m*q[...,None]; den+=q
     return num/np.maximum(den,1e-12)[...,None]
 def lab(i): return cv2.cvtColor((i/255).astype(np.float32),cv2.COLOR_BGR2LAB)
-def paint(o,src,mask,tint=.45,brush=4,ink=.55):
+def paint(o,src,mask,tint=.45,pop=1.45,brush=4,ink=.55):
     """o: render (BGR), src: cleaned original picture, mask: item silhouette 0..1. The background goes softer and moves towards the
     colours of the original's border by tint; the item keeps its own hue and gets strokes, contrast and dark contours."""
     h,w=o.shape[:2]; m=cv2.GaussianBlur(mask.astype(np.float32),(0,0),.8)[...,None]; f=o.astype(np.float32)
@@ -22,7 +22,7 @@ def paint(o,src,mask,tint=.45,brush=4,ink=.55):
         v=B[...,c]; t=np.median(s[e][:,c]); t=np.clip(t,36,68) if c==0 else t*1.1
         q=v[hole>.5]; k=np.clip(10/(q.std()+1e-3),.8,1.8) if c==0 else 1.1-.3*tint      # texture stays readable, calmer than the item
         B[...,c]=(v-np.median(q))*k+np.median(q)*(1-tint)+t*tint
-    d=mask>.5; v=F[...,0]; M,D=v[d].mean(),v[d].std()+1e-3; F[...,0]=(v-M)*np.clip(21/D,1,1.45)+M+np.clip(47-M,0,14)*.8; F[...,1:]*=1.3
+    d=mask>.5; v=F[...,0]; M,D=v[d].mean(),v[d].std()+1e-3; F[...,0]=(v-M)*np.clip(21/D,1,pop)+M+np.clip(47-M,0,14)*.8; F[...,1:]*=1.3
     L=F[...,0]; L=L+.35*(L-cv2.GaussianBlur(L,(0,0),w/28)); L=L+.8*(L-cv2.GaussianBlur(L,(0,0),1.4))
     k=cv2.GaussianBlur(L,(0,0),1.1)-cv2.GaussianBlur(L,(0,0),2.6); F[...,0]=L*(1-ink*np.clip(-k/7,0,1))
     r=np.clip(cv2.GaussianBlur(mask.astype(np.float32),(0,0),2.2)*(1-m[...,0])*2.2,0,1); B[...,0]*=1-.6*r      # ink line around the item

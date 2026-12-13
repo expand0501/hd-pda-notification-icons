@@ -84,3 +84,23 @@ def surface(tex,tile=2.,wall=False,dark=1.,y=0):
     h=N.new('ShaderNodeHueSaturation'); h.inputs['Value'].default_value=dark
     L.new(c.outputs['UV'],k.inputs[0]); L.new(k.outputs[0],t.inputs[0]); L.new(t.outputs[0],h.inputs['Color']); L.new(h.outputs[0],b.inputs['Base Color'])
     b.inputs['Roughness'].default_value=.8; b.inputs['Specular IOR Level'].default_value=.2; o.data.materials.append(m); fix_material(m); return o
+def figure(model,poses,omf='stalker_scripts_animation',rot=0):
+    """Character in game animation poses: poses = [(motion, frame 0..1, loc)]; returns the frozen meshes per pose."""
+    new,ms=load('actors/'+model); arm=next(o for o in new if o.type=='ARMATURE'); bpy.context.view_layer.objects.active=arm; arm.select_set(True)
+    bpy.ops.xray_import.omf(directory=GD+'meshes/actors'+os.sep,files=[{'name':omf+'.omf'}],import_motions=True,import_bone_parts=True)
+    for o in ms:
+        for s in o.material_slots: fix_material(s.material)
+    out=[]; arm.animation_data_create(); sc=bpy.context.scene
+    for mo,fr,loc in poses:
+        a=bpy.data.actions.get(mo)
+        if not a: print('NO MOTION',mo); continue
+        for b in arm.pose.bones: b.matrix_basis=Matrix()
+        arm.animation_data.action=a; arm.animation_data.action_slot=a.slots[0]; f=a.frame_range; sc.frame_set(int(f[0]+(f[1]-f[0])*fr)); dg=bpy.context.evaluated_depsgraph_get(); r=[]
+        for o in ms:
+            e=o.evaluated_get(dg); me=bpy.data.meshes.new_from_object(e,depsgraph=dg); me.transform(Matrix.Translation(loc)@Matrix.Rotation(math.radians(rot),4,'Z')@e.matrix_world)
+            n=bpy.data.objects.new('fig',me); sc.collection.objects.link(n); r.append(n)
+        P=[v.co for n in r for v in n.data.vertices]; c=Vector((sum(p.x for p in P)/len(P)-loc[0],sum(p.y for p in P)/len(P)-loc[1],0))
+        for n in r: n.data.transform(Matrix.Translation(-c))   # some motions move away from the origin
+        out.append(r)
+    for o in new: bpy.data.objects.remove(o)
+    return out
