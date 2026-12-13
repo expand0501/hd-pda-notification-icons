@@ -44,8 +44,8 @@ Work folder `reports/pda-hd` (generated). Needs `external/unpacked/textures_ui` 
 - PDA Message Portrait Size (ours): enlarges the notification picture, where the gain shows most.
 
 ## Open items
-- Untested in game: notifications, PDA task list, map task hint and dialog messages (the engine stretches all four;
-  other mods' windows that draw these ids unstretched would show them 3x too big).
+- Expand confirmed the pictures of 0.7.4 (same as 1.0.0) tested in game (2026-12-13). Other mods' windows that draw these ids
+  unstretched would show them 3x too big.
 - Not checked: whether a non-GAMMA mod in Expand's build redefines the same ids (ours wins by file name unless its name
   sorts later). gamma-main and dev2: spot-checked ids, none redefined.
 - The text on the Duty patch is garbled (the source is too small).

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.0
+
+- First stable release. Same pictures as 0.7.4.
+
 ## 0.7.4
 
 - Bloodsucker hunt picture: back to the one from 0.7.1 (spread tentacles), with a dark shadow where the mouth is.
