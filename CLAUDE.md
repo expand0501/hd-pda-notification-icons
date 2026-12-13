@@ -31,7 +31,7 @@ Goal: high-resolution versions of the base game's PDA notification pictures (Exp
 - "ГРЕХ" on the Absolver picture is drawn with a font in `compose.py`.
 - Names on the Freedom, Duty, Monolith, Army and Renegades patches are drawn with fonts in `tools/patches.py` (Expand's request
   2026-12-13: readable text); the first two and Renegades take the emblem from `act_faction_badges_tfw*.dds` (textures_act).
-  Freedom reads "ВОЛЯ" because the game's own patch does.
+  Freedom reads "ВОЛЯ" as on the game's own patch (Expand's pick).
 
 ## Rebuild
 Work folder `reports/pda-hd` (generated). Needs `external/unpacked/textures_ui` (textures_ui.db0) and `external/realesrgan`.
@@ -47,8 +47,7 @@ Work folder `reports/pda-hd` (generated). Needs `external/unpacked/textures_ui` 
 - PDA Message Portrait Size (ours): enlarges the notification picture, where the gain shows most.
 
 ## Open items
-- Expand confirmed the pictures of 0.7.4 (same as 1.0.0) tested in game (2026-12-13). Other mods' windows that draw these ids
+- Expand confirmed 1.0.1 tested in game (2026-12-13). Other mods' windows that draw these ids
   unstretched would show them 3x too big.
 - Not checked: whether a non-GAMMA mod in Expand's build redefines the same ids (ours wins by file name unless its name
   sorts later). gamma-main and dev2: spot-checked ids, none redefined.
-- 1.0.1 (patch lettering) not checked in game yet.
